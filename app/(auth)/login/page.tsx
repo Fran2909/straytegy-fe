@@ -38,7 +38,7 @@ export default function LoginPage() {
       } else if (utente.ruolo === "ente") {
         router.push("/ente");
       } else {
-        router.push("/cittadino");
+        router.push("/dashboard");
       }
     } catch (err: unknown) {
       removeToken();
