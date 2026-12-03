@@ -90,18 +90,15 @@ export default function LoginPage() {
               {inCaricamento ? "Accesso in corso..." : "Accedi"}
             </Button>
 
-            <div className="flex items-center justify-between text-sm text-slate-600">
-              <Link href="/" className="flex items-center">
-                <ArrowLeftIcon />
-                Torna alla home
-              </Link>
+            <p className="text-center text-sm text-slate-600">
+              Non hai un account?{" "}
               <Link
                 href="/registrati"
                 className="font-semibold hover:underline"
               >
                 Registrati
               </Link>
-            </div>
+            </p>
           </form>
         </CardContent>
       </Card>

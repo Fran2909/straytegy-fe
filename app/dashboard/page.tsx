@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown, ChevronUp } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SubmitEvent, useEffect, useState } from "react";
@@ -24,7 +25,6 @@ import {
   Taglia,
   Utente,
 } from "@/lib/types";
-import { Header } from "../components/Header";
 
 const TAGLIE: { valore: Taglia; etichetta: string }[] = [
   { valore: "piccola", etichetta: "Piccola" },
@@ -62,6 +62,7 @@ export default function DashboardPage() {
   const [utente, setUtente] = useState<Utente | null>(null);
   const [segnalazioni, setSegnalazioni] = useState<SegnalazioneCittadino[]>([]);
   const [caricamentoPagina, setCaricamentoPagina] = useState(true);
+  const [mostraChiuse, setMostraChiuse] = useState(false);
 
   const [lat, setLat] = useState<number | null>(null);
   const [lon, setLon] = useState<number | null>(null);
@@ -199,6 +200,48 @@ export default function DashboardPage() {
     router.push("/login");
   }
 
+  function renderCardSegnalazione(seg: SegnalazioneCittadino) {
+    const statoInfo = badgeStato(seg.stato_lavorazione);
+    return (
+      <Card key={seg.id}>
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between gap-2">
+            <Badge variant={statoInfo.variant}>{statoInfo.testo}</Badge>
+            <span className="text-xs text-muted-foreground">
+              Urgenza {seg.livello_urgenza}/5 ·{" "}
+              {new Date(seg.created_at).toLocaleString("it-IT", {
+                dateStyle: "short",
+                timeStyle: "short",
+              })}
+            </span>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-2 text-sm">
+          <p className="font-medium capitalize">
+            Taglia {seg.taglia} · Pelo {seg.pelo} · {seg.colore}
+          </p>
+
+          {seg.descrizione_somatica && (
+            <p className="text-muted-foreground">{seg.descrizione_somatica}</p>
+          )}
+
+          <p className="text-xs text-muted-foreground">
+            {seg.indirizzo_manuale
+              ? `Indirizzo: ${seg.indirizzo_manuale}`
+              : `Coordinate GPS: ${seg.lat}, ${seg.lon}`}
+          </p>
+
+          {seg.riscontro_cittadino && (
+            <div className="mt-2 rounded-md border bg-muted/50 p-3 text-xs">
+              <span className="font-semibold">Riscontro dell&apos;ente: </span>
+              {seg.riscontro_cittadino}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
+
   if (caricamentoPagina || utente === null) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background text-muted-foreground">
@@ -207,11 +250,19 @@ export default function DashboardPage() {
     );
   }
 
+  const segnalazioniAperte = segnalazioni.filter(
+    (seg) =>
+      seg.stato_lavorazione === "nuova" || seg.stato_lavorazione === "in_corso",
+  );
+  const segnalazioniChiuse = segnalazioni.filter(
+    (seg) =>
+      seg.stato_lavorazione === "risolta" ||
+      seg.stato_lavorazione === "rifiutata",
+  );
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-5xl space-y-8 px-4 py-8">
-        <Header nome={utente.username} onLogout={esci} />
-
         <div className="grid gap-8 lg:grid-cols-2">
           <Card>
             <CardHeader>
@@ -380,7 +431,7 @@ export default function DashboardPage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">
-                Le mie segnalazioni ({segnalazioni.length})
+                Le mie segnalazioni ({segnalazioniAperte.length})
               </h2>
               <Button
                 variant="outline"
@@ -399,53 +450,43 @@ export default function DashboardPage() {
               </Card>
             ) : (
               <div className="space-y-3">
-                {segnalazioni.map((seg) => {
-                  const statoInfo = badgeStato(seg.stato_lavorazione);
-                  return (
-                    <Card key={seg.id}>
-                      <CardHeader className="pb-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <Badge variant={statoInfo.variant}>
-                            {statoInfo.testo}
-                          </Badge>
-                          <span className="text-xs text-muted-foreground">
-                            Urgenza {seg.livello_urgenza}/5 ·{" "}
-                            {new Date(seg.created_at).toLocaleString("it-IT", {
-                              dateStyle: "short",
-                              timeStyle: "short",
-                            })}
-                          </span>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="space-y-2 text-sm">
-                        <p className="font-medium capitalize">
-                          Taglia {seg.taglia} · Pelo {seg.pelo} · {seg.colore}
-                        </p>
+                {segnalazioniAperte.length === 0 ? (
+                  <Card>
+                    <CardContent className="py-6 text-center text-sm text-muted-foreground">
+                      Nessuna segnalazione aperta al momento.
+                    </CardContent>
+                  </Card>
+                ) : (
+                  segnalazioniAperte.map(renderCardSegnalazione)
+                )}
 
-                        {seg.descrizione_somatica && (
-                          <p className="text-muted-foreground">
-                            {seg.descrizione_somatica}
-                          </p>
-                        )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="w-full justify-between text-muted-foreground"
+                  onClick={() => setMostraChiuse((prev) => !prev)}
+                >
+                  <span>
+                    {mostraChiuse
+                      ? `Nascondi segnalazioni chiuse (${segnalazioniChiuse.length})`
+                      : `Mostra segnalazioni chiuse (${segnalazioniChiuse.length})`}
+                  </span>
+                  {mostraChiuse ? (
+                    <ChevronUp className="h-4 w-4" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" />
+                  )}
+                </Button>
 
-                        <p className="text-xs text-muted-foreground">
-                          {seg.indirizzo_manuale
-                            ? `Indirizzo: ${seg.indirizzo_manuale}`
-                            : `Coordinate GPS: ${seg.lat}, ${seg.lon}`}
-                        </p>
-
-                        {seg.riscontro_cittadino && (
-                          <div className="mt-2 rounded-md border bg-muted/50 p-3 text-xs">
-                            <span className="font-semibold">
-                              Riscontro dell&apos;ente:{" "}
-                            </span>
-                            {seg.riscontro_cittadino}
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                  );
-                })}
+                {mostraChiuse &&
+                  (segnalazioniChiuse.length === 0 ? (
+                    <p className="text-center text-xs text-muted-foreground">
+                      Nessuna segnalazione chiusa.
+                    </p>
+                  ) : (
+                    segnalazioniChiuse.map(renderCardSegnalazione)
+                  ))}
               </div>
             )}
           </div>

@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/card";
 import { apiFetch, getToken, removeToken } from "@/lib/api";
 import { Cane, SegnalazioneEnte, Utente } from "@/lib/types";
-import { Header } from "../components/Header";
 
 const MappaEnte = dynamic(() => import("@/app/components/MappaEnte"), {
   ssr: false,
@@ -122,7 +121,6 @@ export default function EntePage() {
   return (
     <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-        <Header nome={utente.ragione_sociale} onLogout={esci} />
         <Button variant="outline" size="sm" onClick={caricaTutto}>
           Aggiorna dati
         </Button>

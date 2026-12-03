@@ -127,18 +127,13 @@ export default function RegistratiPage() {
               <Button type="submit" className="w-full" disabled={inCaricamento}>
                 {inCaricamento ? "Registrazione..." : "Crea account"}
               </Button>
-              <div className="flex items-center justify-between text-sm text-slate-600">
-                <Link href="/" className="flex items-center">
-                  <ArrowLeftIcon />
-                  Torna alla home
+
+              <p className="text-center text-sm text-slate-600">
+                Hai già un account?{" "}
+                <Link href="/login" className="font-semibold hover:underline">
+                  Accedi
                 </Link>
-                <p className="text-center text-sm text-slate-600">
-                  Hai già un account?{" "}
-                  <Link href="/login" className="font-semibold hover:underline">
-                    Accedi
-                  </Link>
-                </p>
-              </div>
+              </p>
             </form>
           )}
         </CardContent>
