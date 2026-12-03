@@ -3,13 +3,14 @@ export type StatoUtente = "attivo" | "sospeso";
 export type Taglia = "piccola" | "media" | "grande";
 export type Pelo = "corto" | "medio" | "lungo";
 export type StatoSegnalazione = "nuova" | "in_corso" | "risolta" | "rifiutata";
+export type StatoCane = "censito" | "cane_quartiere" | "non_piu_randagio";
 
 export interface Utente {
   id: number;
   email: string;
   ruolo: Ruolo;
-  ragione_sociale: string | null;
-  username: string | null;
+  ragione_sociale: string;
+  username: string;
   stato: StatoUtente;
 }
 
@@ -37,4 +38,24 @@ export interface SegnalazioneCittadino {
   stato_lavorazione: StatoSegnalazione;
   riscontro_cittadino: string | null;
   created_at: string;
+}
+
+export interface SegnalazioneEnte extends SegnalazioneCittadino {
+  id_utente: number;
+  id_cane: number | null;
+  id_ente: number | null;
+  note_interne: string | null;
+}
+
+export interface Cane {
+  id: number;
+  codice_microchip: string;
+  stato_attuale: StatoCane;
+  lat: number;
+  lon: number;
+  descrizione: string;
+  foto_url: string | null;
+  note_sanitarie: string | null;
+  data_inserimento: string;
+  id_ente: number;
 }

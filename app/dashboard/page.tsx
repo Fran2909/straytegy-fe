@@ -24,6 +24,7 @@ import {
   Taglia,
   Utente,
 } from "@/lib/types";
+import { Header } from "../components/Header";
 
 const TAGLIE: { valore: Taglia; etichetta: string }[] = [
   { valore: "piccola", etichetta: "Piccola" },
@@ -209,28 +210,7 @@ export default function DashboardPage() {
   return (
     <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-5xl space-y-8 px-4 py-8">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-            <p className="text-sm text-muted-foreground">
-              Ciao,{" "}
-              <span className="font-medium text-foreground">
-                {utente.username}
-              </span>
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/"
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-            >
-              Home
-            </Link>
-            <Button variant="outline" size="sm" onClick={esci}>
-              Esci
-            </Button>
-          </div>
-        </header>
+        <Header nome={utente.username} onLogout={esci} />
 
         <div className="grid gap-8 lg:grid-cols-2">
           <Card>
