@@ -13,11 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api";
-
-interface StatisticheGenerali {
-  totale_segnalazioni: number;
-  segnalazioni_chiuse: number;
-}
+import { StatisticheGenerali } from "@/lib/types";
 
 export default function HomePage() {
   const [stats, setStats] = useState<StatisticheGenerali | null>(null);
@@ -66,7 +62,7 @@ export default function HomePage() {
               className: "flex-1",
             })}
           >
-            Registrati come cittadino
+            Registrati
           </Link>
         </section>
 
