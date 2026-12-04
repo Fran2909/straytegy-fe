@@ -138,7 +138,7 @@ export default function MappaEnte({
   return (
     <div
       ref={containerRef}
-      className="relative z-0 isolate h-[380px] w-full overflow-hidden rounded-lg border bg-muted"
+      className="relative z-0 isolate h-90 w-full overflow-hidden rounded-lg border bg-muted"
     />
   );
 }
